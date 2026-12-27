@@ -80,7 +80,7 @@ if(t.id=='month')return render();
 if(d.day){(month(m).d[d.day]??={})[d.k]=t.type=='checkbox'?+t.checked:d.k=='l'||d.k=='t'?t.value:n(t.value)}else if(d.x)month(m).x[d.x]=n(t.value);else if(d.c)db.cfg[d.c]=n(t.value);else return;
 save();if(tab=='m')summary()});
 // ผู้ดูแล: วาง OAuth Client ID ระหว่างเครื่องหมาย ' '
-const CLIENT_ID='';
+const CLIENT_ID='425733619723-3lk7muh1qnrj9dsash92g0dqfumfq0qt.apps.googleusercontent.com';
 let token='',timer,busy=Promise.resolve();
 const say=t=>$('gs').textContent=t,keep=()=>localStorage.setItem(KEY,JSON.stringify(db));
 async function api(url,opt={}){const r=await fetch('https://www.googleapis.com/'+url,{...opt,headers:{...opt.headers,Authorization:'Bearer '+token}});if(!r.ok){if(r.status==401)token='';throw Error(r.status)}return r}
