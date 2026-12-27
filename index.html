@@ -19,11 +19,18 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,t
 td input{width:62px}.q{font-size:12px;padding:2px 5px;margin-left:3px;color:var(--mute)}.track{width:40vw;max-width:520px;text-align:left}.track i{display:block;height:14px;background:var(--acc);border-radius:3px}tr.we{background:var(--off)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}label{display:flex;flex-direction:column;color:var(--mute);font-size:13px}label input{color:var(--ink);font-size:15px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}textarea{width:100%;height:110px}p{color:var(--mute)}
+.side{--g:var(--acc)}.side.minus{--g:#b4532a}
+.title,.card h3,.row{display:flex;justify-content:space-between;gap:12px;margin:0;font-variant-numeric:tabular-nums}
+.title{color:var(--g);font-size:19px;padding:0 12px 6px;margin-top:16px;border-bottom:3px solid var(--g)}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--g);border-radius:8px;margin-top:12px;overflow:hidden}
+.card h3{font-size:15px;padding:7px 12px;background:var(--off)}.row{padding:3px 12px 3px 24px;border-top:1px solid var(--line)}.row.zero{color:var(--mute)}
+.two{align-items:start}
 </style></head><body><main>
 <h1>สมุดเงินเดือน</h1>
 <div class="bar"><label>งวดเงินเดือน<input type="month" id="month" value="2027-01"></label><span id="range"></span></div>
 <div class="bar" id="drive" hidden><button id="gin">เชื่อมต่อ Google Drive</button><button id="gout">ออกจากระบบและล้างข้อมูลในเครื่อง</button><span id="gs"></span></div><div class="bar" id="tabs"></div><div id="view"></div>
-</main><script>
+</main><script src="config.js"></script>
+<script>
 const KEY='salary-app-v1';let db={rates:[],months:{},cfg:{pf:5,cap:17500,other:0}},canSave=true,tab='o';
 const DEF={eve:2.67,h15:8,h2:8,h3:2.67};
 try{const s=localStorage.getItem(KEY);if(s)db=JSON.parse(s)}catch(e){canSave=false}
@@ -50,7 +57,7 @@ const sum=a=>a.reduce((s,v)=>s+v[1],0);return{inc,out,K,hrs,I:sum(inc),O:sum(out
 function taxOf(t){let tax=0;[[150000,.05],[300000,.1],[500000,.15],[750000,.2],[1000000,.25],[2000000,.3],[5000000,.35]].forEach(([lo,p],i,a)=>{const hi=a[i+1]?.[0]??Infinity;if(t>lo)tax+=(Math.min(t,hi)-lo)*p});return tax}
 const list=(t,a,tot)=>`<div><h2>${t}</h2><div class="scroll"><table>${a.map(v=>`<tr><td>${v[0]}<td>${f(v[1])}`).join('')}<tr><th>รวม<th>${f(tot)}</table></div></div>`;
 const OTN=['เย็น x1.5','หยุด x1.5','หยุด x2','หยุด x3'];
-const grp=(t,a,g,tot)=>`<div><h2>${t}</h2><div class="scroll"><table>${g.map(([h,ix])=>`<tr><th>${h}<th>${f(ix.reduce((s,i)=>s+a[i][1],0))}`+ix.map(i=>`<tr><td>${a[i][0]}<td>${f(a[i][1])}`).join('')).join('')}<tr><th>รวมทั้งหมด<th>${f(tot)}</table></div></div>`;
+const grp=(t,a,g,tot)=>`<div class="side ${t=='รายหัก'?'minus':''}"><h2 class="title"><span>${t}</span><span>${f(tot)}</span></h2>${g.map(([h,ix])=>`<section class="card"><h3><span>${h}</span><span>${f(ix.reduce((s,i)=>s+a[i][1],0))}</span></h3>${ix.map(i=>`<div class="row ${a[i][1]?'':'zero'}"><span>${a[i][0]}</span><span>${f(a[i][1])}</span></div>`).join('')}</section>`).join('')}</div>`;
 const GI=[['รายได้ประจำ',[0,5,6,7]],['ค่าล่วงเวลา',[1,2,3,4]],['สวัสดิการ',[12,8,9,10]],['รายได้พิเศษ',[11,13]]],GO=[['ภาษีและประกันสังคม',[4,3]],['กองทุน',[2,6]],['เงินกู้',[9,1,10]],['หักอื่นๆ',[0,5,7,8]]];
 const field=(k,l,v,a)=>`<label>${l}<input type="number" step="any" data-${a}="${k}" value="${v??''}"></label>`;
 function summary(){const c=calc($('month').value);$('sum').innerHTML=`<p>ยอดรับสุทธิ</p><div class="net">${f(c.net)} บาท</div>${n(db.months[$('month').value]?.x.slip)?`<p>สลิป ลบ แอป: <b>${f(db.months[$('month').value].x.slip-c.net)}</b> บาท (0 คือตรงกัน)</p>`:''}<p>มาทำงาน <b>${c.K}</b> วัน · ชั่วโมงโอที: ${OTN.map((l,i)=>`${l} <b>${f(c.hrs[i])}</b>`).join(' · ')}</p><div class="two">${grp('รายรับ',c.inc,GI,c.I)}${grp('รายหัก',c.out,GO,c.O)}</div>`}
@@ -79,8 +86,8 @@ addEventListener('change',e=>{const t=e.target,d=t.dataset,m=$('month').value;
 if(t.id=='month')return render();
 if(d.day){(month(m).d[d.day]??={})[d.k]=t.type=='checkbox'?+t.checked:d.k=='l'||d.k=='t'?t.value:n(t.value)}else if(d.x)month(m).x[d.x]=n(t.value);else if(d.c)db.cfg[d.c]=n(t.value);else return;
 save();if(tab=='m')summary()});
-// ผู้ดูแล: วาง OAuth Client ID ระหว่างเครื่องหมาย ' '
-const CLIENT_ID='425733619723-3lk7muh1qnrj9dsash92g0dqfumfq0qt.apps.googleusercontent.com';
+// ผู้ดูแล: ใส่ OAuth Client ID ในไฟล์ config.js
+const CLIENT_ID=window.CLIENT_ID||'';
 let token='',timer,busy=Promise.resolve();
 const say=t=>$('gs').textContent=t,keep=()=>localStorage.setItem(KEY,JSON.stringify(db));
 async function api(url,opt={}){const r=await fetch('https://www.googleapis.com/'+url,{...opt,headers:{...opt.headers,Authorization:'Bearer '+token}});if(!r.ok){if(r.status==401)token='';throw Error(r.status)}return r}
