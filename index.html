@@ -81,10 +81,10 @@ const soc=Math.min(n(r.sal)+n(r.pos)+n(r.house)+n(r.col),db.cfg.cap)*.05;
 const nopf=n(db.cfg.nopf),pf=nopf?0:(Math.ceil(n(r.sal)*db.cfg.pf/100-1e-9)||0),wf=!pf&&nm?Math.round((n(r.sal)+n(r.pos)+n(r.house)+n(r.col))*.25)/100:0;
 let back=0,less=0;const pm=prev(m);if(db.months[pm]?.x.diff?.length)for(const d of calc(pm).diffs){const a=Math.abs(d.app-d.slip);if(d.act=='back')back+=a;if(d.act=='cut')less+=a}
 inc.push(['รับคืนจากงวดก่อน',back]);
-inc.push(['ค่าอาหาร OT เย็น (รายรับ)',30*om]);
+inc.push(['ค่าอาหาร OT เย็น (รายรับ)',nm?30*om:0]);
 const total=inc.reduce((s,v)=>s+v[1],0),extra=ot.reduce((a,b)=>a+b,0)+inc[11][1]+inc[13][1]+back,A=(total-extra)*12,tx=I=>taxOf(Math.max(0,I-dedOf(I,soc*12,pf*12))),est=Math.round(tx(A)/12+tx(A+extra)-tx(A));
 const out=[['ค่าอาหาร (หัก)',(nm?65:5)*md],['เงินกู้บริษัท',loanOf(m,'C')],['กองทุนสำรองฯ',pf],['ประกันสังคม',soc],[n(x.tax)?'ภาษี (ตามที่กรอก)':'ภาษี (ประมาณ)',n(x.tax)||est],['มาสาย',late],['กองทุนสงเคราะห์ลูกจ้าง (Welfare)',wf],['อื่นๆ',n(x.oth)],['ของรางวัล (หักออก)',n(x.gout)||n(x.gift)],['เงินกู้บ้าน (บริษัทนำส่ง)',loanOf(m,'H')],['เงินกู้ยืมเรียน',loanOf(m,'S')]];
-out.push(['หักคืนจากงวดก่อน',less]);out.push(['ค่าอาหาร OT เย็น (หัก)',30*om]);
+out.push(['หักคืนจากงวดก่อน',less]);out.push(['ค่าอาหาร OT เย็น (หัก)',nm?30*om:0]);
 const diffs=(x.diff||[]).map(d=>{const c=(d.k[0]=='i'?inc:out)[d.k.slice(1)],app=c[1];c[1]=n(d.slip);return{...d,name:c[0],app}});
 const sum=a=>a.reduce((s,v)=>s+v[1],0);return{diffs,inc,out,K,hrs,I:sum(inc),O:sum(out),net:sum(inc)-sum(out)}}
 function taxOf(t){let tax=0;[[150000,.05],[300000,.1],[500000,.15],[750000,.2],[1000000,.25],[2000000,.3],[5000000,.35]].forEach(([lo,p],i,a)=>{const hi=a[i+1]?.[0]??Infinity;if(t>lo)tax+=(Math.min(t,hi)-lo)*p});return tax}
